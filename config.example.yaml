@@ -1,0 +1,54 @@
+# Copy to config.yaml and edit before running.
+
+meshtastic:
+  # Exactly one of "serial_port" or "host" should be set.
+  serial_port: null        # e.g. "COM5" (Windows) or "/dev/ttyUSB0" (Linux)
+  host: null               # e.g. "192.168.1.50" for a TCP-connected node
+  # Only mesh messages from these node IDs ("!a1b2c3d4") or short names
+  # ("OH2ABC") are forwarded to HF. Leave empty to allow everyone.
+  whitelist: []
+
+vara:
+  host: "127.0.0.1"
+  cmd_port: 8300            # VARA HF command port
+  data_port: 8301           # VARA HF data port
+  mycall: "OH2ABC"          # our own callsign, sent to VARA as MYCALL
+  remote_call: "OH2XYZ"     # the single station we keep a persistent link to
+  # Only HF traffic that arrives wrapped with one of these callsign tags
+  # (see "tag" framing below) is forwarded into the mesh. Leave empty to
+  # allow everyone.
+  whitelist: []
+  reconnect_delay_seconds: 30
+  # Exactly one side of the link should be the caller (true); the other
+  # must be the listener (false). If both sides try to dial out at once
+  # they can end up transmitting simultaneously and never hear each
+  # other.
+  initiate_connect: true
+
+# How a freetext header (station callsign) is attached to the payload
+# before it crosses to the other network, and how it's parsed back out
+# on arrival. "tag" wraps the body in <<CALLSIGN>> ... <<>>.
+framing:
+  style: "tag"
+  mesh_to_hf_tag: "OH2ABC-MESH"   # tag attached to messages sent mesh -> HF
+  hf_to_mesh_tag: "OH2ABC-HF"     # tag attached to messages sent HF -> mesh
+  # If set, a message must contain this keyword/passphrase (case-
+  # insensitive) to be forwarded in that direction; the keyword itself is
+  # stripped out of the body before forwarding. Empty = no gate, forward
+  # everything that passes the whitelist.
+  # Example: with mesh_to_hf_keyword "HF:", a mesh message
+  # "HF: this message is delivered to HF" is forwarded as
+  # "this message is delivered to HF", while "This message is not" is
+  # rejected.
+  mesh_to_hf_keyword: ""
+  hf_to_mesh_keyword: ""
+
+direction:
+  mesh_to_hf: true
+  hf_to_mesh: true
+
+logging:
+  # "MESSAGES" shows only the PASSED/REJECTED message lines and link
+  # status changes, hiding the raw VARA/Meshtastic protocol traffic.
+  level: "INFO"
+  file: null   # e.g. "bridge.log"; null logs to stdout only

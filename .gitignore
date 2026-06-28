@@ -1,0 +1,9 @@
+config.yaml
+__pycache__/
+*.pyc
+bridge.log
+.venv/
+build/
+dist/
+*.spec
+*.zip
